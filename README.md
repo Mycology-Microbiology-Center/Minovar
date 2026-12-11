@@ -35,9 +35,9 @@ Each fastq input file is processed separately to get initial consensus variant s
 The consensus sequences are polished with dorado polish, assuming the relevant polishing model has been downloaded to directory 'doradoModels'. The polished consensus sequences are then used for variant calling (minimap2 and freebayes). If high quality SNPs (score higher than 10) are detected, these will be used together with the read mapping file (`*.bam`) and the reference consensus sequence file to phase reads with devider. devider is able to detect even single SNP variants of very low frequency (default minimum is 0.25%) from high sequencing depth (>10000X) without the need to specify the expected number of variants. The limitation is that if there are indel-only variants (i.e. no substitutions), these will not be detected, but the indels will be taken into account in the following steps if in addition there is any substitution associated with the indel(s). The original reads corresponding to the detected variants are used to create consensus sequences separately for each variant and polished as before (`abpoa` and `dorado polish`).
 
 
-The final deduplicated polished consensus sequences are found in the bcCons folder and the corresponding reads in the specimen_reads folder. Read counts for each variant consensus sequence are given in the space delimited file readCountID.txt in bcCons folder. Two additional *.fas files per amplicon are created in bcCons folder:
+The final deduplicated polished consensus sequences are found in the bcCons folder and the corresponding reads in the specimen_reads folder. Read counts and percentage of reads for each variant consensus sequence are given in the space delimited files readCountID.txt and readCountID1.txt (including original sequence IDs and sequence IDs in *.readCount.fas files) in bcCons folder. Two additional *.fas files per amplicon are created in bcCons folder:
 1) file combining all samples with original consensus sequence names
-2) file (*.readCount.fas) combining all samples with read count (rc) included in the sequence names and "vcluster" replaced with "v"
+2) file (*.readCount.fas) combining all samples with read count (rc) and percentage (p) of reads included in the sequence names and "vcluster" replaced with "v"
 
 ### Installation
 
