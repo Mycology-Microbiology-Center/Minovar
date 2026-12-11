@@ -142,6 +142,12 @@ conda activate Minovar
   --dorado-models-dir doradoModels
 ```
 
+If only small number of variants of similar proportion (1-4 or not much more) are expected (e.g. diploids) per marker, we recommend using "--devider-min-abund 10", which avoids creation of nearly all or most of PCR chimeras in the output:
+
+```bash
+./minovar.sh --min-cluster-size 10 --min-coverage 10 --devider-min-abund 10
+```
+
 To see all available parameters, run the script with the `--help` option:
 
 ```bash
