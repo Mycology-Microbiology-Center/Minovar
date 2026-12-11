@@ -10,7 +10,7 @@ THREADS=4
 # Cutadapt parameters
 CUTADAPT_ERROR_RATE=0.15
 CUTADAPT_OVERLAP=15
-CUTADAPT_MIN_LENGTH=400
+CUTADAPT_MIN_LENGTH=100
 
 # Clustering parameters
 CLUSTER_ID_FIRST=0.8
@@ -271,7 +271,6 @@ mkdir -p nonTargetAmp
 mkdir -p clusters
 mkdir -p clusters_small
 mkdir -p bcCons
-mkdir -p cons
 
 
 ## --- Main pipeline
@@ -505,7 +504,9 @@ echo "Polishing and variant calling"
        -o noPrimers.fasta \
        withPrimers.fasta
        find -name "*.fasta" -type 'f' -empty -delete
+	   if [ -f noPrimers.fasta ]; then
        cat noPrimers.fasta >> ../bcCons/$j.new.fas
+	   fi
        if [ -f primersNotCut.fasta ]; then
          cat primersNotCut.fasta >> ../bcCons/primersNotCut.fas
        fi
@@ -536,15 +537,17 @@ echo "Polishing and variant calling"
 #
   cd ..
   cd specimen_reads
-  for i in $(find -name "*reads.fq" | grep -f ../bcSpecimens_all.txt -o | sort | uniq)
-  do seqkit stats $i.*reads.fq -T | tail -n +2 | awk '{print $1, $4}' | sed 's/.reads.fq//' | sed 's/.vcluster/ vcluster/' | sort -k1,1 -k3,3nr | awk '{print $1"."$2, $0}' >> ../bcCons/readCountID.txt
+  for i in $(find -name "*reads.fq" | awk -F'.vcluster' '{print $1}' | sed 's/.\///' | sort | uniq)
+  do seqkit stats $i.*reads.fq -T | tail -n +2 | 
+     awk '{print $1, $4}' | awk '{line[NR] = $0; val[NR] = $2; sum += $2} END {for (i=1; i<=NR; i++) printf "%s\t%.2f\n", line[i], val[i]/sum*100}' | 
+     sed 's/.reads.fq//' | sed 's/.vcluster/ vcluster/' | sort -k1,1 -k3,3nr | awk '{print $1"."$2, $0}' | sed s/"\t"/" "/ >> ../bcCons/readCountID.txt
   done
   cd ..
 #
 echo "Combining sample fasta files into one fasta file per amplicon"
 echo "and creating also fasta file per amplicon with read count (rc) included in the sequence headers"
   cd bcCons
-  awk '{print $2".rc"$4"."$3}' readCountID.txt | sed 's/vcluster/v/' > temp.txt
+  awk '{print $2".rc"$4"_p"$5"."$3}' readCountID.txt | sed 's/vcluster/v/' > temp.txt
   paste -d ' ' temp.txt readCountID.txt > readCountID1.txt
   awk '{print $2"\t"$1}' readCountID1.txt > rename.txt
   for k in $(ls *.fas | grep -o -f ../gIDs.txt | sort | uniq)
